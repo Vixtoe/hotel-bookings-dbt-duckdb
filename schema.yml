@@ -1,0 +1,10 @@
+version: 2
+
+seeds:
+  - name: hotel_types
+    description: "Reference lookup for hotel types. Grain: one row per hotel."
+    columns:
+      - name: hotel
+        tests:
+          - unique
+          - not_null
