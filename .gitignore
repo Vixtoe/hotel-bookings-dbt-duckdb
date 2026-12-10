@@ -1,8 +1,19 @@
+# Python virtual environment
 .venv/
+
+# dbt build output and logs
 target/
 dbt_packages/
 logs/
+dbt.log
+
+# DuckDB database files
 *.duckdb
 *.duckdb.wal
-raw/*.csv
+
+# Data files (download from Kaggle instead)
+*.csv
+raw/
+
+# macOS
 .DS_Store
