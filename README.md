@@ -1,5 +1,9 @@
 # Hotel Bookings: dbt Core + DuckDB
 
+![dbt](https://img.shields.io/badge/dbt-Core-FF694B?logo=dbt&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+
 An analytics engineering project that transforms the Kaggle *Hotel Booking Demand* dataset into analysis-ready marts using **dbt Core** and **DuckDB**. The pipeline runs locally with no cloud account.
 
 ## Pipeline
