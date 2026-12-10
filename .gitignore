@@ -12,7 +12,7 @@ dbt.log
 *.duckdb.wal
 
 # Data files (download from Kaggle instead)
-*.csv
+/hotel_bookings.csv
 raw/
 
 # macOS
