@@ -2,7 +2,7 @@
 
 ![dbt](https://img.shields.io/badge/dbt-Core-FF694B?logo=dbt&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 
 An analytics engineering project that transforms the Kaggle *Hotel Booking Demand* dataset into analysis-ready marts using **dbt Core** and **DuckDB**. The pipeline runs locally with no cloud account.
 
@@ -42,13 +42,13 @@ Data quality tests are defined in `models/schema.yml` and `seeds/schema.yml`. Th
 
 1. Download `hotel_bookings.csv` from [Kaggle: Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand).
 2. Place it at `hotel_bookings_dbt/raw/hotel_bookings.csv`.
-3. Set up the environment and run the pipeline:
+3. Set up the environment and run the pipeline from the project folder:
 
 ```bash
+cd hotel_bookings_dbt
 python3 -m venv .venv
 source .venv/bin/activate
 pip install dbt-core dbt-duckdb
-cd hotel_bookings_dbt
 dbt seed
 dbt run
 dbt test
