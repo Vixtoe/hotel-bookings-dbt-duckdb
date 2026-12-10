@@ -34,7 +34,7 @@ The raw CSV is read with `read_csv_auto(..., nullstr=['NULL', 'NA'], sample_size
 Data quality tests are defined in `models/schema.yml` and `seeds/schema.yml`. They cover:
 - `not_null` and `unique` on key columns
 - `accepted_values` on categorical fields such as `hotel` and `market_segment`
-- `relationships` between staging and the hotel type seed
+- `relationships` from both mart models to the `hotel_types` seed, on `hotel`
 
 ![dbt test results](docs/dbt_test_pass.png)
 
