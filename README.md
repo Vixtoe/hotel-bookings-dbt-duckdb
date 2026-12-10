@@ -1,35 +1,44 @@
-cat << 'EOF' > README.md
-# Hotel Bookings dbt + DuckDB Project
+# Hotel Bookings: dbt Core + DuckDB
 
-A lightweight analytics engineering project transforming the Kaggle Hotel Booking Demand dataset using **dbt Core** (`dbt-duckdb`) and **DuckDB**.
+An analytics engineering project that transforms the Kaggle *Hotel Booking Demand* dataset into analysis-ready marts using **dbt Core** and **DuckDB**. The pipeline runs locally with no cloud account.
 
-## Architecture & Grain
-- **Source (`models/sources.yml`):** Reads raw records from `raw/hotel_bookings.csv` (from the Kaggle *Hotel Booking Demand* dataset) via `read_csv_auto(..., nullstr=['NULL', 'NA'], sample_size=-1)` without modifying the raw file.
-- **Seed (`seeds/hotel_types.csv`):** Reference lookup table mapping `hotel` (`City Hotel`, `Resort Hotel`) to `hotel_category` and `typical_setting`. Grain: **one row per hotel type**.
-- **Staging (`models/staging/stg_hotel_bookings.sql`):** Cleans and standardizes booking records while preserving raw source data. Grain: **one row per hotel booking record**.
-- **Marts (`models/marts/`):**
-  - `mart_monthly_bookings_by_hotel.sql`: Monthly booking volume, cancellations, and cancellation rate. Grain: **one row per `hotel` and `arrival_month`**.
-  - `mart_adr_by_segment_and_hotel.sql`: Paid booking counts and ADR metrics (`avg_adr`, `min_adr`, `max_adr`) excluding free stays. Grain: **one row per `market_segment` and `hotel`**.
+## Pipeline
 
-### Lineage Graph
-![dbt Lineage Graph](docs/lineage_graph.png)
+| Layer | Object | Grain |
+|---|---|---|
+| Source | `raw/hotel_bookings.csv` (read via `sources.yml`) | One row per booking, as provided |
+| Seed | `seeds/hotel_types.csv` | One row per hotel type |
+| Staging | `stg_hotel_bookings` | One row per booking |
+| Mart | `mart_monthly_bookings_by_hotel` | One row per `hotel` and `arrival_month` |
+| Mart | `mart_adr_by_segment_and_hotel` | One row per `market_segment` and `hotel` |
 
-## Key Cleaning & Modeling Decisions
-- **String `'NULL'` and `'NA'` values:** Converted to true SQL `NULL`s so aggregations and null checks behave accurately.
-- **`agent` data type:** Kept as `VARCHAR` (text identifier) rather than a numeric measure.
-- **Dates (`arrival_date`, `reservation_status_date`):** Parsed arrival year, month name, and day into a `DATE` (`arrival_date`) and cast `reservation_status_date` to `DATE`.
-- **Missing `children`:** Defaulted missing/null values to `0` (`INTEGER`) in staging.
-- **Dropped `company`:** Excluded from `stg_hotel_bookings` due to ~94% missingness.
-- **Free stays (`is_free_stay`):** Flagged `adr = 0` in staging (`is_free_stay`) and filtered `not is_free_stay` inside `mart_adr_by_segment_and_hotel` rather than deleting rows in staging, keeping free stays available for occupancy/volume analysis while preventing `$0` rows from skewing paid ADR.
+The raw CSV is read with `read_csv_auto(..., nullstr=['NULL', 'NA'], sample_size=-1)` and is never modified. All cleaning happens in staging.
+
+![dbt lineage graph](docs/lineage_graph.png)
+
+## Cleaning and Modeling Decisions
+
+- **Null strings:** The text values `'NULL'` and `'NA'` are converted to true SQL `NULL`s, so aggregations and null checks behave correctly.
+- **`agent` as text:** `agent` is an identifier, not a quantity, so it's stored as `VARCHAR` and never summed or averaged.
+- **Dates:** `arrival_date` is built from the year, month name, and day columns. `reservation_status_date` is cast to `DATE`.
+- **Missing `children`:** Null values are set to `0` in staging.
+- **Dropped `company`:** About 94% of rows are missing it, so it's excluded from staging.
+- **Free stays:** Bookings with `adr = 0` are flagged with `is_free_stay` in staging and kept. The ADR mart excludes them, so `$0` rows don't pull down paid averages. Volume and cancellation metrics still include them.
 
 ## Tests
-Data quality tests are defined in `models/schema.yml` and `seeds/schema.yml`, covering `not_null`, `unique`, `accepted_values`, and `relationships` across staging, seeds, and marts.
 
-![dbt Test Results](docs/dbt_test_pass.png)
+Data quality tests are defined in `models/schema.yml` and `seeds/schema.yml`. They cover:
+- `not_null` and `unique` on key columns
+- `accepted_values` on categorical fields such as `hotel` and `market_segment`
+- `relationships` between staging and the hotel type seed
 
-## How to Run
-1. Download `hotel_bookings.csv` from Kaggle (*Hotel Booking Demand*) and place it at `raw/hotel_bookings.csv`.
-2. Set up the environment and run the pipeline:
+![dbt test results](docs/dbt_test_pass.png)
+
+## Running the Project
+
+1. Download `hotel_bookings.csv` from [Kaggle: Hotel Booking Demand](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand).
+2. Place it at `hotel_bookings_dbt/raw/hotel_bookings.csv`.
+3. Set up the environment and run the pipeline:
 
 ```bash
 python3 -m venv .venv
@@ -40,3 +49,11 @@ dbt seed
 dbt run
 dbt test
 dbt docs generate
+dbt docs serve   # opens the docs in your browser
+```
+
+## Next Steps
+
+- Run the same models on Snowflake, using the `dbt-snowflake` adapter.
+- Add incremental loading for new booking records.
+- Add a CI workflow that runs `dbt build` on each push.
