@@ -46,7 +46,9 @@ The CI workflow in `.github/workflows/dbt_ci.yml` runs `dbt seed` and `dbt build
 
 The monthly mart is also reproduced in Snowflake (`snowflake/monthly_bookings.sql`). The query cleans null-like strings, builds the arrival date with `TO_DATE`, and computes the same totals and cancellation rate as the DuckDB mart. I loaded the full 119,390-row dataset into `HOTEL_DB.PUBLIC.HOTEL_BOOKINGS` and checked the output against the DuckDB mart on all 52 hotel-month rows.
 
-![Snowflake monthly bookings result](docs/snowflake_monthly_bookings.png)
+![Snowflake monthly bookings, first rows](docs/snowflake_monthly_bookings_top.png)
+
+![Snowflake monthly bookings, last rows](docs/snowflake_monthly_bookings_bottom.png)
 
 The exported result is also available as [`docs/snowflake_monthly_bookings.csv`](docs/snowflake_monthly_bookings.csv).
 
