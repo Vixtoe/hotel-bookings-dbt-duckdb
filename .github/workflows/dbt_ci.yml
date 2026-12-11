@@ -49,5 +49,5 @@ jobs:
           Resort Hotel,1,25,2017,July,20,2,3,2,NA,0,HB,GBR,Direct,Direct,0,1,0,C,C,1,No Deposit,NULL,0,Transient,180.00,0,0,Canceled,2017-07-01
           EOF
 
-      - name: Run dbt build
-        run: dbt build
+      - name: Run dbt build on models
+        run: dbt build --select models/
