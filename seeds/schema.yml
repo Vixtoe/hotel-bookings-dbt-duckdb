@@ -2,9 +2,10 @@ version: 2
 
 seeds:
   - name: hotel_types
-    description: "Reference lookup for hotel types. Grain: one row per hotel."
+    description: "Reference table of hotel property types."
     columns:
       - name: hotel
+        description: "Hotel property type."
         tests:
-          - unique
           - not_null
+          - unique
