@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: hotel_bookings_dbt
+        working-directory: .
 
     steps:
       - name: Checkout repository
