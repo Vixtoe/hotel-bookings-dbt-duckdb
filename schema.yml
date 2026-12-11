@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_hotel_bookings
+    description: "Cleaned hotel bookings. One row per booking record; company dropped (~94% missing)."
+    columns:
+      - name: hotel
+        description: "Hotel property type."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['City Hotel', 'Resort Hotel']
+      - name: market_segment
+        description: "Booking market segment."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Online TA
+                  - Offline TA/TO
+                  - Groups
+                  - Direct
+                  - Corporate
+                  - Complementary
+                  - Aviation
+                  - Undefined
+      - name: arrival_date
+        description: "Constructed arrival date (YYYY-MM-DD)."
+        tests:
+          - not_null
+      - name: children
+        description: "Number of children; missing values defaulted to 0."
+        tests:
+          - not_null
+      - name: is_free_stay
+        description: "True when ADR equals 0."
+        tests:
+          - not_null
+
+  - name: mart_monthly_bookings_by_hotel
+    description: "Monthly bookings and cancellation rate by hotel type. Grain: one row per hotel and arrival_month."
+    columns:
+      - name: hotel
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hotel_types')
+              field: hotel
+      - name: arrival_month
+        tests:
+          - not_null
+
+  - name: mart_adr_by_segment_and_hotel
+    description: "Average daily rate by market segment and hotel type, excluding free stays. Grain: one row per market_segment and hotel."
+    columns:
+      - name: market_segment
+        tests:
+          - not_null
+      - name: hotel
+        tests:
+          - not_null
+          - relationships:
+              to: ref('hotel_types')
+              field: hotel
