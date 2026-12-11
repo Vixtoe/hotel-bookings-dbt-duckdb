@@ -9,23 +9,21 @@ models:
         tests:
           - not_null
           - accepted_values:
-              arguments:
-                values: ['City Hotel', 'Resort Hotel']
+              values: ['City Hotel', 'Resort Hotel']
       - name: market_segment
         description: "Booking market segment."
         tests:
           - not_null
           - accepted_values:
-              arguments:
-                values:
-                  - Online TA
-                  - Offline TA/TO
-                  - Groups
-                  - Direct
-                  - Corporate
-                  - Complementary
-                  - Aviation
-                  - Undefined
+              values:
+                - Online TA
+                - Offline TA/TO
+                - Groups
+                - Direct
+                - Corporate
+                - Complementary
+                - Aviation
+                - Undefined
       - name: arrival_date
         description: "Constructed arrival date (YYYY-MM-DD)."
         tests:
